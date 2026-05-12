@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master KHTN 9: Chương 8 & 9</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --bg: #F1F5F9;
+            --card-bg: #FFFFFF;
+            --text-main: #0F172A;
+            --text-secondary: #475569;
+            --success-bg: #F0FDF4;
+            --success-border: #22C55E;
+            --success-text: #166534;
+            --error-bg: #FEF2F2;
+            --error-border: #EF4444;
+            --error-text: #991B1B;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #E2E8F0;
+        }
+
+        .progress-badge {
+            background-color: #DBEAFE;
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .score-board {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--text-main);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: var(--card-bg);
+            border: 2px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 16px 24px;
+            font-size: 1.05rem;
+            font-family: inherit;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #EFF6FF;
+        }
+
+        .option-btn:disabled { cursor: default; }
+
+        .option-btn.correct {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success-text);
+            font-weight: 600;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
+        }
+
+        /* Vùng hiển thị giải thích được thiết kế lại */
+        .rationale-container {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .explain-box {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .correct-explain {
+            background-color: var(--success-bg);
+            border-left: 5px solid var(--success-border);
+        }
+
+        .incorrect-explain {
+            background-color: #FFF7ED; /* Màu nền cam nhạt */
+            border-left: 5px solid #F97316; /* Viền cam */
+        }
+
+        .explain-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .correct-explain .explain-title { color: var(--success-text); }
+        .incorrect-explain .explain-title { color: #C2410C; }
+
+        .explain-text { color: var(--text-main); font-size: 1rem; }
+        
+        .explain-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .explain-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .explain-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #F97316;
+            font-weight: bold;
+        }
+
+        .action-area { margin-top: 25px; text-align: right; }
+
+        .next-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+            transition: background-color 0.2s;
+        }
+
+        .next-btn:hover { background-color: var(--primary-hover); }
+
+        .result-screen { display: none; text-align: center; }
+        .result-screen h2 { font-size: 2rem; margin-bottom: 10px; color: var(--text-main); }
+        .result-screen p { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 30px; }
+        .final-score { font-size: 3.5rem; font-weight: 700; color: var(--primary); margin-bottom: 40px; }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz-screen">
+        <div class="header">
+            <div class="progress-badge" id="progress">Câu 1/100</div>
+            <div class="score-board">Điểm: <span id="score-display">0</span></div>
+        </div>
+        
+        <div class="question" id="question-text">Loading...</div>
+        
+        <div class="options-grid" id="options-container"></div>
+
+        <div class="rationale-container" id="rationale-box">
+            <!-- Khu vực giải thích sẽ được JS tiêm HTML vào đây -->
+        </div>
+
+        <div class="action-area">
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Tiếp tục &rarr;</button>
+        </div>
+    </div>
+
+    <div class="quiz-container result-screen" id="result-screen">
+        <h2>Hoàn thành xuất sắc!</h2>
+        <p>Bạn đã vượt qua bộ đề ôn tập tổng hợp Khoa học tự nhiên 9.</p>
+        <div class="final-score" id="final-score">0 / 100</div>
+        <button class="next-btn" style="display: inline-block; margin: 0 auto;" onclick="location.reload()">Làm lại bài thi</button>
+    </div>
+
+    <script>
+        // DATA STRUCTURE MỚI: Tách biệt hoàn toàn phần đúng và phần sai
+        const quizData = [
+            {
+                question: "Công thức phân tử và nhóm chức đặc trưng của ethylic alcohol là:",
+                options: [
+                    "A. C<sub>2</sub>H<sub>6</sub>O và nhóm -COOH", 
+                    "B. C<sub>2</sub>H<sub>4</sub>O<sub>2</sub> và nhóm -OH", 
+                    "C. C<sub>2</sub>H<sub>6</sub>O và nhóm -OH", 
+                    "D. CH<sub>4</sub>O và nhóm -CH<sub>3</sub>"
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Ethylic alcohol có công thức phân tử là C<sub>2</sub>H<sub>6</sub>O (hay viết gọn là C<sub>2</sub>H<sub>5</sub>OH). Nhóm chức quyết định tính chất hoá học của nó là nhóm hydroxyl (-OH).",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Nhóm -COOH là của acid.",
+                    "<strong>B sai:</strong> C<sub>2</sub>H<sub>4</sub>O<sub>2</sub> là công thức phân tử của acetic acid.",
+                    "<strong>D sai:</strong> CH<sub>4</sub>O là methylic alcohol, không phải ethylic alcohol."
+                ]
+            },
+            {
+                question: "Độ cồn 40 độ có ý nghĩa gì?",
+                options: [
+                    "A. Trong 100g dung dịch có 40g cồn.", 
+                    "B. Trong 100ml dung dịch có 40ml cồn nguyên chất.", 
+                    "C. Trong 100ml nước có 40ml cồn.", 
+                    "D. Trong 1 lít dung dịch có 40ml cồn."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Độ cồn được quy ước là số thể tích (ml) ethylic alcohol nguyên chất có mặt trong 100 thể tích (ml) dung dịch hỗn hợp ở điều kiện tiêu chuẩn.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Độ cồn đo bằng thể tích, không đo bằng khối lượng (gam).",
+                    "<strong>C sai:</strong> Tính trên 100ml hỗn hợp dung dịch, không phải 100ml nước (dung môi).",
+                    "<strong>D sai:</strong> Tỉ lệ phần trăm tính trên 100ml, 1 lít (1000ml) là sai quy ước."
+                ]
+            },
+            {
+                question: "Thể tích ethylic alcohol nguyên chất có trong 500 mL dung dịch rượu 20 độ là:",
+                options: ["A. 10 mL", "B. 200 mL", "C. 100 mL", "D. 40 mL"],
+                correctAnswer: 2,
+                explainCorrect: "Áp dụng công thức: V<sub>cồn nguyên chất</sub> = (V<sub>dung dịch</sub> × Độ cồn) / 100. Thay số: (500 × 20) / 100 = 100 mL.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Tính toán sai lệch hàng thập phân.",
+                    "<strong>B sai:</strong> Lấy 500 nhân 40% (nhầm với rượu 40 độ).",
+                    "<strong>D sai:</strong> Sai phép nhân chia cơ bản."
+                ]
+            },
+            {
+                question: "Cho 4,6 gam ethylic alcohol (C<sub>2</sub>H<sub>5</sub>OH) tác dụng hết với kim loại Na dư. Thể tích khí hydrogen sinh ra (ở đkc 24,79 L/mol) là:",
+                options: ["A. 1,2395 L", "B. 2,479 L", "C. 12,395 L", "D. 0,61975 L"],
+                correctAnswer: 0,
+                explainCorrect: "Phương trình: 2C<sub>2</sub>H<sub>5</sub>OH + 2Na &rarr; 2C<sub>2</sub>H<sub>5</sub>ONa + H<sub>2</sub>. Số mol cồn = 4,6 / 46 = 0,1 mol. Suy ra số mol H<sub>2</sub> = 0,05 mol. Thể tích V = 0,05 × 24,79 = 1,2395 L.",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> 2,479 L là kết quả khi lầm tưởng tỉ lệ cồn và khí sinh ra là 1:1 (tính ra 0,1 mol khí).",
+                    "<strong>C & D sai:</strong> Do chia sai khối lượng mol hoặc quên nhân hệ số phản ứng."
+                ]
+            },
+            {
+                question: "Khi đốt cháy hoàn toàn ethylic alcohol, sản phẩm thu được là:",
+                options: [
+                    "A. Khí CO và H<sub>2</sub>O", 
+                    "B. Khí CO<sub>2</sub> và H<sub>2</sub>", 
+                    "C. Khí CO<sub>2</sub> và H<sub>2</sub>O", 
+                    "D. Muối carbonate và nước"
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Ethylic alcohol là hợp chất hữu cơ chứa C, H, O. Khi cháy hoàn toàn trong oxygen, Carbon sẽ chuyển hóa thành khí Carbon dioxide (CO<sub>2</sub>) và Hydrogen chuyển hóa thành hơi nước (H<sub>2</sub>O).",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Sinh ra khí CO chỉ khi phản ứng cháy không hoàn toàn (thiếu oxygen).",
+                    "<strong>B sai:</strong> Đốt cháy sinh ra nước (H<sub>2</sub>O), không sinh ra khí Hydrogen (H<sub>2</sub>).",
+                    "<strong>D sai:</strong> Không có kim loại để tạo thành muối carbonate."
+                ]
+            },
+            {
+                question: "Dung dịch acetic acid (CH<sub>3</sub>COOH) có thể làm quỳ tím chuyển sang màu gì?",
+                options: ["A. Màu xanh", "B. Màu đỏ nhạt", "C. Mất màu", "D. Không đổi màu"],
+                correctAnswer: 1,
+                explainCorrect: "Acetic acid là một acid hữu cơ (tuy là acid yếu). Do có tính acid, nó làm chất chỉ thị quỳ tím chuyển sang màu đỏ (thường là đỏ nhạt).",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Màu xanh là hiện tượng khi quỳ tím gặp môi trường base (kiềm).",
+                    "<strong>C sai:</strong> Acetic acid không có tính tẩy màu mạnh như nước Javel hay khí Clo.",
+                    "<strong>D sai:</strong> Dung dịch cồn mới không làm đổi màu quỳ tím."
+                ]
+            },
+            {
+                question: "Cho 12 gam acetic acid tác dụng vừa đủ với đá vôi (CaCO<sub>3</sub>). Thể tích khí CO<sub>2</sub> thoát ra (ở đkc 24,79 L/mol) là:",
+                options: ["A. 4,958 L", "B. 2,479 L", "C. 1,2395 L", "D. 24,79 L"],
+                correctAnswer: 1,
+                explainCorrect: "Phương trình: 2CH<sub>3</sub>COOH + CaCO<sub>3</sub> &rarr; (CH<sub>3</sub>COO)<sub>2</sub>Ca + H<sub>2</sub>O + CO<sub>2</sub>. Số mol acid = 12/60 = 0,2 mol. Theo phương trình, số mol CO<sub>2</sub> = 0,2 / 2 = 0,1 mol. V = 0,1 × 24,79 = 2,479 L.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Lầm tưởng tỉ lệ phản ứng giữa acid và khí là 1:1 nên lấy luôn 0,2 mol nhân thể tích.",
+                    "<strong>C & D sai:</strong> Tính sai số mol acid ban đầu (sai M = 60)."
+                ]
+            },
+            {
+                question: "Phản ứng giữa acetic acid và ethylic alcohol (có mặt H<sub>2</sub>SO<sub>4</sub> đặc, đun nóng) được gọi là phản ứng gì?",
+                options: [
+                    "A. Phản ứng trung hoà", 
+                    "B. Phản ứng xà phòng hoá", 
+                    "C. Phản ứng tráng bạc", 
+                    "D. Phản ứng este hoá"
+                ],
+                correctAnswer: 3,
+                explainCorrect: "Phản ứng thuận nghịch giữa acid hữu cơ và alcohol tạo ra hợp chất este (ethyl acetate) và nước được gọi là phản ứng este hoá. H<sub>2</sub>SO<sub>4</sub> đặc đóng vai trò xúc tác và hút nước.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Trung hoà là phản ứng giữa acid và base.",
+                    "<strong>B sai:</strong> Xà phòng hoá là quá trình thuỷ phân chất béo/este trong môi trường kiềm.",
+                    "<strong>C sai:</strong> Tráng bạc là phản ứng đặc trưng của nhóm chức aldehyde (như trong glucose)."
+                ]
+            },
+            {
+                question: "Đun nóng 6 gam acetic acid với lượng dư ethylic alcohol (có xúc tác), sau phản ứng thu được 4,4 gam ethyl acetate. Hiệu suất phản ứng là:",
+                options: ["A. 50%", "B. 60%", "C. 75%", "D. 80%"],
+                correctAnswer: 0,
+                explainCorrect: "Số mol acid = 6/60 = 0,1 mol. Theo lý thuyết (100%), lượng este sinh ra = 0,1 × 88 (M của este) = 8,8 gam. Thực tế thu được 4,4 gam. Hiệu suất = (4,4 / 8,8) × 100% = 50%.",
+                explainIncorrect: [
+                    "<strong>B, C, D sai:</strong> Là kết quả của việc tính nhầm phân tử khối của ethyl acetate (CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> có M=88) hoặc nhầm công thức tính hiệu suất."
+                ]
+            },
+            {
+                question: "Phát biểu nào sau đây đúng khi mô tả về mặt cấu tạo của chất béo (Lipid)?",
+                options: [
+                    "A. Chất béo là hỗn hợp của nhiều este bất kì.", 
+                    "B. Chất béo là triester của glycerol và các acid béo.", 
+                    "C. Chất béo là muối của kim loại kiềm với các acid béo.", 
+                    "D. Chất béo là hỗn hợp của các hydrocarbon no."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Về mặt hóa học, chất béo bắt buộc phải là este được tạo ra từ 1 phân tử glycerol (alcohol 3 chức) liên kết với 3 gốc acid béo (gọi là triglyceride).",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Hỗn hợp este bất kỳ chưa chắc có gốc glycerol.",
+                    "<strong>C sai:</strong> Muối của kim loại kiềm với acid béo là thành phần của xà phòng.",
+                    "<strong>D sai:</strong> Hydrocarbon no (như dầu nhớt, mỡ bôi trơn máy) không chứa Oxygen nên không phải lipid sinh học."
+                ]
+            },
+            {
+                question: "Trạng thái vật lý của chất béo ở nhiệt độ phòng phụ thuộc vào yếu tố nào?",
+                options: [
+                    "A. Loại alcohol tham gia tạo chất béo.", 
+                    "B. Gốc acid béo là no hay không no.", 
+                    "C. Khối lượng phân tử của chất béo.", 
+                    "D. Hàm lượng nước có trong chất béo."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Chất béo chứa nhiều gốc acid béo no thường ở thể rắn (như mỡ lợn, bơ). Chất béo chứa nhiều gốc acid béo không no thường ở thể lỏng (như dầu đậu nành, dầu lạc).",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Mọi chất béo đều dùng chung một loại alcohol là glycerol.",
+                    "<strong>C sai:</strong> Dù phân tử khối lớn, mạch carbon không no vẫn làm nó ở thể lỏng.",
+                    "<strong>D sai:</strong> Chất béo kị nước, không ngậm nước trong cấu trúc phân tử."
+                ]
+            },
+            {
+                question: "Sản phẩm thu được khi xà phòng hoá chất béo bằng dung dịch NaOH đun nóng là:",
+                options: [
+                    "A. Muối sodium của acid béo và glycerol.", 
+                    "B. Acid béo tự do và glycerol.", 
+                    "C. Muối sodium của acid béo và ethylic alcohol.", 
+                    "D. Glycerol và nước."
+                ],
+                correctAnswer: 0,
+                explainCorrect: "Dung dịch kiềm NaOH sẽ cắt đứt 3 liên kết este của chất béo, tạo ra 3 phân tử muối của acid béo (thành phần chính của xà phòng) và trả lại 1 phân tử glycerol.",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> Đây là sản phẩm của phản ứng thuỷ phân trong môi trường acid.",
+                    "<strong>C sai:</strong> Gốc alcohol bị cắt ra phải là glycerol, không phải ethylic alcohol.",
+                    "<strong>D sai:</strong> Thiếu mất thành phần quan trọng nhất là muối (xà phòng)."
+                ]
+            },
+            {
+                question: "Công thức phân tử của đường glucose là:",
+                options: [
+                    "A. C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>", 
+                    "B. C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>", 
+                    "C. (C<sub>6</sub>H<sub>10</sub>O<sub>5</sub>)<sub>n</sub>", 
+                    "D. C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>"
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Glucose là một monosaccharide (đường đơn) có công thức phân tử là C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, có nhiều trong quả nho chín nên còn gọi là đường nho.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> C<sub>12</sub>H<sub>22</sub>O<sub>11</sub> là công thức của đường saccharose (đường mía).",
+                    "<strong>C sai:</strong> (C<sub>6</sub>H<sub>10</sub>O<sub>5</sub>)<sub>n</sub> là công thức của tinh bột và cellulose.",
+                    "<strong>D sai:</strong> C<sub>2</sub>H<sub>4</sub>O<sub>2</sub> là acetic acid."
+                ]
+            },
+            {
+                question: "Phản ứng hoá học đặc trưng nhất dùng để nhận biết dung dịch glucose là:",
+                options: [
+                    "A. Phản ứng với quỳ tím.", 
+                    "B. Phản ứng xà phòng hoá.", 
+                    "C. Phản ứng tráng bạc.", 
+                    "D. Phản ứng tạo màu với iodine."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Glucose có chứa nhóm chức aldehyde (-CHO) trong cấu trúc mạch hở. Nhóm này có tính khử mạnh, phản ứng với dung dịch AgNO<sub>3</sub> trong NH<sub>3</sub> tạo ra lớp bạc kim loại sáng bóng (phản ứng tráng gương).",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Glucose không có tính acid/base nên không làm đổi màu quỳ tím.",
+                    "<strong>B sai:</strong> Xà phòng hoá chỉ dành cho chất béo/este.",
+                    "<strong>D sai:</strong> Phản ứng tạo màu xanh tím với iodine là đặc trưng của tinh bột."
+                ]
+            },
+            {
+                question: "Lên men 18 gam glucose để điều chế ethylic alcohol (giả sử hiệu suất 100%). Khối lượng alcohol thu được là:",
+                options: ["A. 4,6 gam", "B. 8,8 gam", "C. 9,2 gam", "D. 18,4 gam"],
+                correctAnswer: 2,
+                explainCorrect: "Phương trình: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> &rarr; 2C<sub>2</sub>H<sub>5</sub>OH + 2CO<sub>2</sub>. Số mol glucose = 18/180 = 0,1 mol. Số mol cồn sinh ra = 0,1 × 2 = 0,2 mol. Khối lượng = 0,2 × 46 = 9,2 gam.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Quên nhân hệ số 2 của cồn trong phương trình phản ứng.",
+                    "<strong>B sai:</strong> 8,8g là khối lượng của khí CO<sub>2</sub> sinh ra.",
+                    "<strong>D sai:</strong> Nhân sai số mol ban đầu."
+                ]
+            },
+            {
+                question: "Khi nhai kỹ cơm trong miệng ta thấy có vị ngọt là do:",
+                options: [
+                    "A. Cơm có chứa sẵn đường saccharose.", 
+                    "B. Tinh bột trong cơm bị enzyme nước bọt thuỷ phân thành đường.", 
+                    "C. Tuyến nước bọt tự tiết ra đường glucose.", 
+                    "D. Tinh bột hoà tan vào nước tạo ra vị ngọt."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Trong khoang miệng có enzyme amylase. Khi nhai kỹ, enzyme này xúc tác phản ứng thuỷ phân cắt đứt các mạch tinh bột dài thành các phân tử đường ngắn (như maltose, glucose) mang lại vị ngọt.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Thành phần chính của cơm là tinh bột, ban đầu không có vị ngọt.",
+                    "<strong>C sai:</strong> Nước bọt chỉ chứa enzyme tiêu hoá, không tự sản sinh ra đường.",
+                    "<strong>D sai:</strong> Tinh bột không tan trong nước lạnh và bản thân nó không có vị ngọt."
+                ]
+            },
+            {
+                question: "Thuốc thử đặc trưng dùng để nhận biết hồ tinh bột là:",
+                options: [
+                    "A. Thuốc thử Tollens (tráng bạc)", 
+                    "B. Nước bromine", 
+                    "C. Dung dịch Iodine", 
+                    "D. Giấy quỳ tím"
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Phân tử tinh bột có cấu trúc dạng xoắn. Khi nhỏ dung dịch iodine vào, các phân tử iodine chui vào ống xoắn tạo thành hợp chất bọc có màu xanh tím rất đặc trưng.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Tráng bạc dùng để nhận biết glucose.",
+                    "<strong>B & D sai:</strong> Tinh bột không có phản ứng với nước bromine hay quỳ tím."
+                ]
+            },
+            {
+                question: "Thành phần nguyên tố chủ yếu cấu tạo nên Protein bao gồm:",
+                options: [
+                    "A. C, H, O", 
+                    "B. C, H, O, N", 
+                    "C. C, H, N, Cl", 
+                    "D. C, H"
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Protein là hợp chất hữu cơ phức tạp (đạm). Ngoài Carbon (C), Hydrogen (H), Oxygen (O) như tinh bột hay chất béo, protein bắt buộc phải chứa nguyên tố Nitrogen (N).",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> C, H, O là thành phần của carbohydrate hoặc lipid.",
+                    "<strong>C sai:</strong> Rất hiếm khi có Clo (Cl) trong cấu trúc khung của protein.",
+                    "<strong>D sai:</strong> Chỉ có C và H thì là hydrocarbon (như dầu mỏ, khí đốt)."
+                ]
+            },
+            {
+                question: "Hiện tượng lòng trắng trứng đông cứng lại khi luộc chín gọi là sự:",
+                options: [
+                    "A. Thuỷ phân protein", 
+                    "B. Xà phòng hoá", 
+                    "C. Đông tụ protein", 
+                    "D. Trùng hợp polymer"
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Dưới tác dụng của nhiệt độ cao (hoặc acid, base), cấu trúc không gian đặc thù của protein bị phá vỡ, các chuỗi sắp xếp lại và kết tủa thành khối rắn. Đây gọi là sự đông tụ.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Thuỷ phân là phản ứng phân cắt chuỗi protein thành các amino acid nhỏ nhờ enzyme tiêu hoá.",
+                    "<strong>B sai:</strong> Xà phòng hoá là thuật ngữ dùng cho chất béo.",
+                    "<strong>D sai:</strong> Trùng hợp dùng để sản xuất nhựa tổng hợp từ các phân tử nhỏ."
+                ]
+            },
+            {
+                question: "Nhựa Poly(vinyl chloride) (PVC) được dùng làm ống nước có monomer tạo thành là:",
+                options: [
+                    "A. CH<sub>2</sub>=CH<sub>2</sub>", 
+                    "B. CH<sub>3</sub>COOH", 
+                    "C. CH<sub>2</sub>=CH-Cl", 
+                    "D. C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>"
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Tên polymer là Poly(vinyl chloride) nên monomer chính là phân tử vinyl chloride (CH<sub>2</sub>=CH-Cl). Phản ứng đứt liên kết đôi C=C sẽ nối các mắt xích này lại thành mạch dài.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> CH<sub>2</sub>=CH<sub>2</sub> (Ethylene) dùng để sản xuất nhựa dẻo PE (Polyethylene).",
+                    "<strong>B & D sai:</strong> Đây là công thức của acetic acid và glucose, không tham gia phản ứng trùng hợp tạo nhựa."
+                ]
+            },
+            , // <-- Dấu phẩy này dùng để nối tiếp với câu số 20 ở trên
+            {
+                question: "Để trung hòa hết 100 mL dung dịch acetic acid 0,1 M cần dùng vừa đủ V mL dung dịch NaOH 0,2 M. Giá trị của V là:",
+                options: ["A. 50 mL", "B. 100 mL", "C. 200 mL", "D. 25 mL"],
+                correctAnswer: 0,
+                explainCorrect: "Số mol acid CH<sub>3</sub>COOH = 0,1 (lít) × 0,1 M = 0,01 mol. Phương trình trung hoà tỉ lệ 1:1 nên số mol NaOH cần dùng cũng là 0,01 mol. Thể tích V<sub>NaOH</sub> = n / C<sub>M</sub> = 0,01 / 0,2 = 0,05 lít = 50 mL.",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> Đây là kết quả nếu lầm tưởng nồng độ của 2 dung dịch bằng nhau.",
+                    "<strong>C sai:</strong> Chia ngược nồng độ. Do NaOH đặc gấp đôi acid nên chỉ cần dùng một nửa thể tích.",
+                    "<strong>D sai:</strong> Tính toán sai số mol ban đầu."
+                ]
+            },
+            {
+                question: "Tính chất vật lý nào sau đây KHÔNG phải của lipid (chất béo)?",
+                options: [
+                    "A. Nhẹ hơn nước.", 
+                    "B. Tan tốt trong nước.", 
+                    "C. Không tan trong nước.", 
+                    "D. Tan tốt trong các dung môi hữu cơ (benzene, xăng)."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Đặc điểm cơ bản nhất của chất béo (dầu, mỡ) là chúng có tính kị nước, hoàn toàn không tan trong nước và sẽ nổi lên trên (do nhẹ hơn nước).",
+                explainIncorrect: [
+                    "<strong>A, C, D sai:</strong> Đây đều là những tính chất vật lý hoàn toàn chính xác của chất béo."
+                ]
+            },
+            {
+                question: "Đốt cháy hoàn toàn 9,2 gam ethylic alcohol (C<sub>2</sub>H<sub>5</sub>OH). Thể tích khí CO<sub>2</sub> sinh ra (ở đkc 24,79 L/mol) là:",
+                options: ["A. 4,958 L", "B. 9,916 L", "C. 7,437 L", "D. 19,832 L"],
+                correctAnswer: 1,
+                explainCorrect: "Số mol cồn = 9,2 / 46 = 0,2 mol. Phương trình: C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub> &rarr; 2CO<sub>2</sub> + 3H<sub>2</sub>O. Cứ 1 mol cồn cháy sinh ra 2 mol CO<sub>2</sub>. Vậy 0,2 mol cồn sinh ra 0,4 mol CO<sub>2</sub>. Thể tích = 0,4 × 24,79 = 9,916 L.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Quên nhân hệ số 2 của CO<sub>2</sub> trong phương trình đốt cháy (tính ra 0,2 mol).",
+                    "<strong>C sai:</strong> Nhầm lẫn với thể tích hơi nước sinh ra.",
+                    "<strong>D sai:</strong> Tính sai số mol cồn ban đầu thành 0,4 mol."
+                ]
+            },
+            {
+                question: "Phân tử saccharose (đường mía) được cấu tạo từ:",
+                options: [
+                    "A. Hai gốc glucose.", 
+                    "B. Nhiều gốc glucose liên kết với nhau.", 
+                    "C. Một gốc glucose và một gốc fructose.", 
+                    "D. Hai gốc fructose."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Saccharose là một disaccharide (đường đôi), cấu tạo từ một mắt xích alpha-glucose liên kết với một mắt xích beta-fructose qua nguyên tử oxygen.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Đường cấu tạo từ hai gốc glucose là maltose (mạch nha).",
+                    "<strong>B sai:</strong> Đường cấu tạo từ nhiều gốc glucose là tinh bột hoặc cellulose.",
+                    "<strong>D sai:</strong> Không có loại đường đôi tự nhiên nào cấu tạo từ 2 gốc fructose."
+                ]
+            },
+            {
+                question: "Cho 9 gam glucose tác dụng với lượng dư dung dịch AgNO<sub>3</sub> trong NH<sub>3</sub> (phản ứng tráng bạc). Khối lượng kim loại bạc (Ag) thu được là:",
+                options: ["A. 5,4 gam", "B. 21,6 gam", "C. 10,8 gam", "D. 1,08 gam"],
+                correctAnswer: 2,
+                explainCorrect: "Số mol glucose = 9 / 180 = 0,05 mol. Phương trình tráng gương: 1 mol glucose &rarr; 2 mol Ag. Vậy số mol Ag sinh ra là 0,1 mol. Khối lượng Ag = 0,1 × 108 = 10,8 gam.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Tính theo tỉ lệ 1:1, quên mất 1 gốc -CHO tráng được 2 bạc.",
+                    "<strong>B sai:</strong> Tính sai số mol glucose thành 0,1 mol.",
+                    "<strong>D sai:</strong> Lỗi dịch dấu thập phân khi nhân với phân tử khối của Ag."
+                ]
+            },
+            {
+                question: "Polymer nào sau đây có nguồn gốc hoàn toàn từ thiên nhiên?",
+                options: [
+                    "A. Nhựa Polyethylene (PE)", 
+                    "B. Cellulose (sợi bông)", 
+                    "C. Tơ nilon", 
+                    "D. Nhựa Poly(vinyl chloride) (PVC)"
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Cellulose là một polymer thiên nhiên cực kỳ phổ biến, cấu tạo nên thành tế bào thực vật, sợi bông, đay, gai, tre, nứa...",
+                explainIncorrect: [
+                    "<strong>A, C, D sai:</strong> PE, PVC và tơ nilon đều là các polymer tổng hợp được con người chế tạo ra từ các dẫn xuất dầu mỏ trong công nghiệp hóa chất."
+                ]
+            },
+            {
+                question: "Sự khác biệt cơ bản về cấu tạo mạch phân tử giữa tinh bột và cellulose là:",
+                options: [
+                    "A. Tinh bột mạch xoắn/nhánh, cellulose mạch thẳng kéo sợi.", 
+                    "B. Tinh bột mạch thẳng, cellulose mạch nhánh.", 
+                    "C. Tinh bột cấu tạo từ fructose, cellulose từ glucose.", 
+                    "D. Tinh bột có nhóm -OH, cellulose không có."
+                ],
+                correctAnswer: 0,
+                explainCorrect: "Tinh bột có cấu tạo dạng xoắn (amylose) và phân nhánh (amylopectin) giúp lưu trữ năng lượng dạng hạt. Cellulose có cấu trúc mạch thẳng, xếp song song nhau tạo thành sợi rất bền chắc.",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> Hoàn toàn ngược lại thực tế.",
+                    "<strong>C sai:</strong> Cả hai đều được cấu tạo từ các mắt xích glucose.",
+                    "<strong>D sai:</strong> Cả hai phân tử đều chứa rất nhiều nhóm hydroxyl (-OH)."
+                ]
+            },
+            {
+                question: "Cách đơn giản nhất để phân biệt một tấm lụa tơ tằm thật (bản chất là protein) và tơ nilon là:",
+                options: [
+                    "A. Nhúng vào nước.", 
+                    "B. Kéo dãn.", 
+                    "C. Đốt cháy một mẩu nhỏ.", 
+                    "D. Nhỏ dung dịch iodine."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Lụa tơ tằm là protein (chứa Nitrogen) nên khi cháy sẽ có mùi khét đặc trưng như mùi tóc cháy. Tơ nilon cháy sẽ chảy rữa và có mùi hắc của nhựa.",
+                explainIncorrect: [
+                    "<strong>A, B sai:</strong> Cả hai loại vải đều ướt khi vào nước và đều có độ dãn nhất định, khó phân biệt bằng mắt thường.",
+                    "<strong>D sai:</strong> Iodine chỉ dùng để nhận biết hồ tinh bột."
+                ]
+            },
+            {
+                question: "Khí CO<sub>2</sub> và H<sub>2</sub>O kết hợp tạo ra tinh bột và khí oxygen ở cây xanh nhờ quá trình:",
+                options: [
+                    "A. Hô hấp tế bào", 
+                    "B. Lên men vi sinh", 
+                    "C. Chưng cất", 
+                    "D. Quang hợp"
+                ],
+                correctAnswer: 3,
+                explainCorrect: "Dưới tác dụng của ánh sáng mặt trời và chất diệp lục, cây xanh thực hiện quá trình quang hợp, tổng hợp chất vô cơ (CO<sub>2</sub>, nước) thành chất hữu cơ (tinh bột) và giải phóng Oxygen.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Hô hấp là quá trình ngược lại (hấp thụ O<sub>2</sub>, thải CO<sub>2</sub>).",
+                    "<strong>B sai:</strong> Lên men do vi khuẩn/nấm men thực hiện.",
+                    "<strong>C sai:</strong> Chưng cất là phương pháp vật lý tách chất lỏng."
+                ]
+            },
+            {
+                question: "Giấm ăn thông thường được sử dụng trong gia đình là dung dịch acetic acid có nồng độ khoảng:",
+                options: ["A. 2% - 5%", "B. 10% - 15%", "C. 40%", "D. 98% - 100%"],
+                correctAnswer: 0,
+                explainCorrect: "Giấm ăn là một dung dịch acetic acid rất loãng, nồng độ chỉ từ 2% đến 5%, nồng độ này an toàn cho dạ dày và tạo vị chua vừa phải cho thực phẩm.",
+                explainIncorrect: [
+                    "<strong>B, C sai:</strong> Nồng độ này quá gắt, có thể gây bỏng niêm mạc miệng.",
+                    "<strong>D sai:</strong> Nồng độ 98-100% là acetic acid băng, là một hóa chất nguy hiểm."
+                ]
+            },
+            {
+                question: "Acetic acid KHÔNG thể hiện phản ứng hóa học với chất nào sau đây?",
+                options: [
+                    "A. Kim loại Kẽm (Zn)", 
+                    "B. Dung dịch NaOH", 
+                    "C. Kim loại Đồng (Cu)", 
+                    "D. Đá vôi (CaCO<sub>3</sub>)"
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Đồng (Cu) là kim loại kém hoạt động, đứng sau Hydrogen trong dãy hoạt động hóa học. Do đó, Cu không thể đẩy Hydrogen ra khỏi dung dịch acid để tạo phản ứng.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Zn đứng trước H nên phản ứng giải phóng khí H<sub>2</sub>.",
+                    "<strong>B sai:</strong> Đây là phản ứng trung hòa kinh điển.",
+                    "<strong>D sai:</strong> Acid đẩy gốc carbonate ra tạo khí CO<sub>2</sub>."
+                ]
+            },
+            {
+                question: "Có một chai cồn y tế thể tích 50 mL, ghi nhãn 90 độ. Biết khối lượng riêng của ethylic alcohol là 0,8 g/mL. Khối lượng ethylic alcohol nguyên chất trong chai là:",
+                options: ["A. 36 gam", "B. 45 gam", "C. 40 gam", "D. 360 gam"],
+                correctAnswer: 0,
+                explainCorrect: "Bước 1: Tính thể tích cồn nguyên chất V = (50 × 90)/100 = 45 mL. Bước 2: Tính khối lượng m = D × V = 0,8 × 45 = 36 gam.",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> 45 mới là thể tích (mL), chưa nhân với khối lượng riêng.",
+                    "<strong>C sai:</strong> Tính sai do nhân toàn bộ 50mL với 0,8 mà quên tính phần trăm độ cồn.",
+                    "<strong>D sai:</strong> Lỗi đặt dấu thập phân khi tính toán."
+                ]
+            },
+            {
+                question: "Phương pháp sinh học phổ biến nhất để sản xuất ethylic alcohol trong công nghiệp và dân gian là:",
+                options: [
+                    "A. Lên men tinh bột hoặc đường.", 
+                    "B. Chưng cất dầu mỏ.", 
+                    "C. Thuỷ phân chất béo.", 
+                    "D. Phản ứng hóa học giữa CO<sub>2</sub> và H<sub>2</sub>O."
+                ],
+                correctAnswer: 0,
+                explainCorrect: "Lên men rượu từ các nguồn nguyên liệu chứa tinh bột (gạo, sắn, ngô) hoặc đường (nho, mía) nhờ tác dụng của nấm men là phương pháp sản xuất cồn phổ biến nhất từ ngàn xưa đến nay.",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> Chưng cất dầu mỏ tạo ra xăng, dầu, nhựa đường (hydrocarbon).",
+                    "<strong>C sai:</strong> Thuỷ phân chất béo tạo ra glycerol.",
+                    "<strong>D sai:</strong> Đây là quá trình quang hợp của thực vật."
+                ]
+            },
+            {
+                question: "Protein được cấu tạo từ các mắt xích nhỏ bé liên kết với nhau. Tên gọi của các mắt xích này là:",
+                options: [
+                    "A. Acid béo", 
+                    "B. Glucose", 
+                    "C. Amino acid", 
+                    "D. Nucleotide"
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Đại phân tử protein được cấu thành từ hàng chục đến hàng ngàn gốc amino acid liên kết với nhau bằng các liên kết peptide.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Acid béo là thành phần của chất béo (Lipid).",
+                    "<strong>B sai:</strong> Glucose là mắt xích của tinh bột/cellulose.",
+                    "<strong>D sai:</strong> Nucleotide là mắt xích cấu tạo nên ADN/ARN."
+                ]
+            },
+            {
+                question: "Tính chất cơ học đặc trưng và quý giá nhất của cao su là:",
+                options: [
+                    "A. Tính dẫn điện tốt.", 
+                    "B. Tính dẻo, dễ nặn thành hình.", 
+                    "C. Tính cứng, chịu lực nén cao.", 
+                    "D. Tính đàn hồi."
+                ],
+                correctAnswer: 3,
+                explainCorrect: "Tính đàn hồi (khả năng biến dạng khi chịu tác dụng lực và trở lại hình dạng ban đầu khi ngừng tác dụng lực) là đặc tính quan trọng nhất giúp cao su được ứng dụng làm lốp xe, dây thun, nệm...",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Cao su cách điện cực kỳ tốt.",
+                    "<strong>B sai:</strong> Tính dẻo là đặc trưng của nhựa (chất dẻo).",
+                    "<strong>C sai:</strong> Cao su mềm và biến dạng, không cứng như kim loại hay đá."
+                ]
+            },
+            {
+                question: "Thuật ngữ 'Ô nhiễm trắng' được dùng để chỉ tình trạng ô nhiễm môi trường gây ra bởi loại vật liệu nào?",
+                options: [
+                    "A. Rác thải sinh hoạt hữu cơ.", 
+                    "B. Túi nilon và các loại rác thải nhựa.", 
+                    "C. Khí thải công nghiệp màu trắng.", 
+                    "D. Nước thải từ các nhà máy giấy."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Ô nhiễm trắng là cụm từ chuyên môn chỉ tình trạng môi trường ngập ngụa các loại rác thải polymer tổng hợp (túi nilon, chai nhựa, hộp xốp) do chúng mất hàng trăm năm mới phân huỷ được trong tự nhiên.",
+                explainIncorrect: [
+                    "<strong>A, C, D sai:</strong> Các loại chất thải này gây ô nhiễm nhưng không được định danh bằng thuật ngữ 'ô nhiễm trắng'."
+                ]
+            },
+            {
+                question: "Lên men hoàn toàn 1 mol đường glucose. Thể tích khí CO<sub>2</sub> thoát ra ở điều kiện chuẩn (24,79 L/mol) là:",
+                options: ["A. 24,79 L", "B. 12,395 L", "C. 49,58 L", "D. 74,37 L"],
+                correctAnswer: 2,
+                explainCorrect: "Phương trình: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> &rarr; 2C<sub>2</sub>H<sub>5</sub>OH + 2CO<sub>2</sub>. Từ 1 mol glucose sẽ sinh ra 2 mol khí CO<sub>2</sub>. Thể tích V = 2 × 24,79 = 49,58 Lít.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Đây là thể tích của 1 mol khí (quên nhân hệ số 2).",
+                    "<strong>B, D sai:</strong> Kết quả của việc đặt sai tỉ lệ phương trình phản ứng."
+                ]
+            },
+            {
+                question: "Trong phản ứng tạo este (este hoá), nếu thay xúc tác H<sub>2</sub>SO<sub>4</sub> đặc bằng một base như NaOH thì chuyện gì sẽ xảy ra?",
+                options: [
+                    "A. Phản ứng xảy ra nhanh hơn.", 
+                    "B. Phản ứng vẫn tạo ra este bình thường.", 
+                    "C. Phản ứng không sinh ra este mà acid sẽ tác dụng thẳng với base.", 
+                    "D. Tạo ra chất béo thay vì este."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Nếu cho NaOH vào, NaOH (một base mạnh) sẽ ưu tiên phản ứng trung hoà ngay lập tức với acetic acid để tạo thành muối và nước. Phản ứng este hoá ghép đôi acid và alcohol sẽ không thể diễn ra.",
+                explainIncorrect: [
+                    "<strong>A, B sai:</strong> NaOH cản trở quá trình hình thành este.",
+                    "<strong>D sai:</strong> Chất béo chỉ được hình thành nếu alcohol là glycerol."
+                ]
+            },
+            {
+                question: "Thành phần hóa học chính tạo nên độ ngọt chua và khả năng giải khát của quả nho chín là:",
+                options: [
+                    "A. Tinh bột và acetic acid.", 
+                    "B. Glucose và nước.", 
+                    "C. Cellulose và muối khoáng.", 
+                    "D. Protein và lipid."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Nho chín chứa hàm lượng đường glucose rất cao (chiếm đến 30% khối lượng) kết hợp với nước, tạo nên vị ngọt dịu và cung cấp năng lượng nhanh chóng.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Nho không chứa tinh bột hay giấm (acetic acid).",
+                    "<strong>C sai:</strong> Cellulose là vỏ, không tạo vị ngọt giải khát.",
+                    "<strong>D sai:</strong> Hoa quả chứa cực kỳ ít protein và lipid."
+                ]
+            },
+            {
+                question: "Điều nào sau đây KHÔNG phải là ứng dụng của ethylic alcohol (C<sub>2</sub>H<sub>5</sub>OH)?",
+                options: [
+                    "A. Làm nhiên liệu sinh học (xăng sinh học E5).", 
+                    "B. Làm dung môi pha chế nước hoa, vecni.", 
+                    "C. Làm nguyên liệu lên men sản xuất giấm ăn.", 
+                    "D. Làm vật liệu cách điện cho dây cáp."
+                ],
+                correctAnswer: 3,
+                explainCorrect: "Vật liệu cách điện cho dây cáp điện phải được làm từ nhựa polymer dẻo dai như PVC hoặc PE. Cồn là chất lỏng, dễ bay hơi và dễ cháy nên tuyệt đối không dùng làm vật liệu cách điện.",
+                explainIncorrect: [
+                    "<strong>A, B, C sai:</strong> Đây đều là những ứng dụng cực kỳ quan trọng và phổ biến của ethylic alcohol trong công nghiệp và đời sống."
+                ]
+            }, // <-- Dấu phẩy này dùng để nối tiếp với câu số 40 ở trên
+            {
+                question: "Để phân biệt hai lọ dung dịch mất nhãn là ethylic alcohol và acetic acid, ta có thể dùng thuốc thử nào sau đây?",
+                options: [
+                    "A. Nước cất.", 
+                    "B. Quỳ tím hoặc bột đá vôi (CaCO<sub>3</sub>).", 
+                    "C. Dung dịch muối ăn (NaCl).", 
+                    "D. Dung dịch iodine."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Acetic acid có tính acid nên sẽ làm quỳ tím chuyển đỏ nhạt, hoặc tác dụng với bột đá vôi sinh ra bọt khí (CO<sub>2</sub>). Ethylic alcohol không có các tính chất này nên không có hiện tượng gì.",
+                explainIncorrect: [
+                    "<strong>A & C sai:</strong> Cả hai chất đều tan tốt trong nước và không phản ứng với muối ăn, không tạo ra dấu hiệu nhận biết.",
+                    "<strong>D sai:</strong> Iodine dùng để nhận biết tinh bột."
+                ]
+            },
+            {
+                question: "Đốt cháy hoàn toàn 0,1 mol ethylic alcohol (C<sub>2</sub>H<sub>5</sub>OH). Thể tích khí oxygen (O<sub>2</sub>) cần dùng ở điều kiện chuẩn (24,79 L/mol) là:",
+                options: ["A. 2,479 L", "B. 7,437 L", "C. 4,958 L", "D. 3,718 L"],
+                correctAnswer: 1,
+                explainCorrect: "Phương trình: C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub> &rarr; 2CO<sub>2</sub> + 3H<sub>2</sub>O. Tỉ lệ phản ứng giữa cồn và oxygen là 1:3. Vậy 0,1 mol cồn cần 0,3 mol O<sub>2</sub>. Thể tích V = 0,3 × 24,79 = 7,437 L.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Tính theo tỉ lệ 1:1.",
+                    "<strong>C sai:</strong> Tính theo tỉ lệ 1:2 (nhầm với hệ số của khí CO<sub>2</sub> sinh ra).",
+                    "<strong>D sai:</strong> Chia sai hệ số phương trình."
+                ]
+            },
+            {
+                question: "Dầu nhớt dùng để bôi trơn động cơ xe máy và dầu ăn dùng trong nhà bếp có cùng thành phần hoá học hay không?",
+                options: [
+                    "A. Có, cả hai đều là lipid (chất béo).", 
+                    "B. Có, cả hai đều là hydrocarbon.", 
+                    "C. Không, dầu ăn là este của glycerol, còn dầu nhớt là hydrocarbon.", 
+                    "D. Không, dầu ăn là hydrocarbon, còn dầu nhớt là este."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Mặc dù có tính chất vật lý khá giống nhau (nhờn, không tan trong nước), nhưng dầu ăn có bản chất sinh học (lipid chứa C, H, O), còn dầu nhớt động cơ có nguồn gốc từ việc chưng cất dầu mỏ (chỉ chứa C và H).",
+                explainIncorrect: [
+                    "<strong>A & B sai:</strong> Nhận định hai chất này giống nhau về cấu tạo hoá học là sai hoàn toàn.",
+                    "<strong>D sai:</strong> Gắn nhầm bản chất của dầu ăn và dầu nhớt cho nhau."
+                ]
+            },
+            {
+                question: "Thực hiện phản ứng este hoá giữa 60 gam acetic acid và lượng dư ethylic alcohol. Biết hiệu suất phản ứng đạt 60%. Khối lượng ethyl acetate thu được là:",
+                options: ["A. 88 gam", "B. 52,8 gam", "C. 35,2 gam", "D. 146,6 gam"],
+                correctAnswer: 1,
+                explainCorrect: "Số mol acid = 60 / 60 = 1 mol. Nếu H=100%, lượng este thu được là 1 mol (tương đương 88 gam). Do hiệu suất chỉ 60%, lượng este thực tế thu được = 88 × 60% = 52,8 gam.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> 88 gam là khối lượng lý thuyết khi hiệu suất đạt mức tuyệt đối 100%.",
+                    "<strong>C sai:</strong> Tính nhầm hiệu suất phần hao hụt (40%).",
+                    "<strong>D sai:</strong> Lấy khối lượng lý thuyết chia cho hiệu suất (chỉ dùng chia khi tính ngược từ sản phẩm ra chất tham gia)."
+                ]
+            },
+            {
+                question: "Khi vắt chanh (chứa citric acid) vào cốc sữa bò tươi, ta thấy sữa bị vón cục lại. Hiện tượng này giải thích bằng tính chất nào?",
+                options: [
+                    "A. Sự lên men tạo rượu.", 
+                    "B. Sự đông tụ protein do môi trường acid.", 
+                    "C. Phản ứng xà phòng hoá chất béo trong sữa.", 
+                    "D. Phản ứng tráng bạc của đường trong sữa."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Sữa bò chứa nhiều protein (đạm). Khi gặp môi trường acid từ nước chanh, cấu trúc của protein bị phá vỡ và kết tủa lại. Đây là hiện tượng đông tụ protein bởi tác nhân acid.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Việc lên men cần thời gian và vi sinh vật.",
+                    "<strong>C sai:</strong> Xà phòng hoá cần môi trường base (kiềm) và nhiệt độ, không phải acid.",
+                    "<strong>D sai:</strong> Đường sữa (lactose) không phản ứng với nước chanh sinh ra bạc kim loại."
+                ]
+            },
+            {
+                question: "Trong công nghiệp, cellulose được ứng dụng chủ yếu để làm gì?",
+                options: [
+                    "A. Sản xuất giấy, tơ nhân tạo và vật liệu xây dựng.", 
+                    "B. Sản xuất nhựa PVC và cao su.", 
+                    "C. Điều chế giấm ăn.", 
+                    "D. Sản xuất xà phòng và chất tẩy rửa."
+                ],
+                correctAnswer: 0,
+                explainCorrect: "Cellulose (từ gỗ, tre, nứa) là nguyên liệu cốt lõi của ngành công nghiệp giấy, đồng thời dùng để sản xuất các loại tơ bán tổng hợp (như tơ visco) phục vụ ngành dệt may.",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> Nhựa và cao su được tổng hợp từ dẫn xuất dầu mỏ.",
+                    "<strong>C sai:</strong> Giấm ăn sản xuất từ ethylic alcohol loãng.",
+                    "<strong>D sai:</strong> Xà phòng sản xuất từ chất béo."
+                ]
+            },
+            {
+                question: "Pha 20 mL ethylic alcohol nguyên chất vào lượng nước vừa đủ để thu được 100 mL dung dịch. Độ cồn của dung dịch này là:",
+                options: ["A. 100 độ", "B. 80 độ", "C. 20 độ", "D. 120 độ"],
+                correctAnswer: 2,
+                explainCorrect: "Độ cồn = (Thể tích cồn nguyên chất / Thể tích dung dịch) × 100. Thay số: (20 / 100) × 100 = 20 độ.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> 100 độ là cồn tuyệt đối (không có nước).",
+                    "<strong>B sai:</strong> 80 là thể tích của nước pha thêm vào, không phải độ cồn.",
+                    "<strong>D sai:</strong> Phép tính sai hoàn toàn tỉ lệ."
+                ]
+            },
+            {
+                question: "Tinh bột và Cellulose có cùng công thức chung là (C<sub>6</sub>H<sub>10</sub>O<sub>5</sub>)<sub>n</sub> nhưng tính chất vật lý hoàn toàn khác nhau là do:",
+                options: [
+                    "A. Khác nhau về thành phần nguyên tố cấu tạo.", 
+                    "B. Cellulose chứa nhóm chức aldehyde còn tinh bột thì không.", 
+                    "C. Hệ số polymer hóa (n) và cấu trúc không gian của mạch phân tử khác nhau.", 
+                    "D. Tinh bột là carbohydrate còn cellulose là protein."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Mặc dù cấu tạo từ cùng gốc đường, nhưng hệ số n của cellulose lớn hơn rất nhiều so với tinh bột. Hơn nữa, cellulose có cấu trúc mạch thẳng nằm song song tạo sợi dai chắc, còn tinh bột xoắn/nhánh tạo hạt dẻo.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Cả hai đều cấu thành từ 3 nguyên tố C, H, O.",
+                    "<strong>B sai:</strong> Cả hai đều không có nhóm chức aldehyde tự do.",
+                    "<strong>D sai:</strong> Cả hai đều thuộc nhóm carbohydrate."
+                ]
+            },
+            {
+                question: "Cho 18 gam glucose (C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>) thực hiện phản ứng tráng bạc với AgNO<sub>3</sub>/NH<sub>3</sub> dư. Khối lượng Ag thu được là:",
+                options: ["A. 10,8 gam", "B. 21,6 gam", "C. 108 gam", "D. 5,4 gam"],
+                correctAnswer: 1,
+                explainCorrect: "Số mol glucose = 18 / 180 = 0,1 mol. Theo phương trình: 1 gốc glucose tạo ra 2 nguyên tử Ag. Vậy số mol Ag = 0,2 mol. Khối lượng Ag = 0,2 × 108 = 21,6 gam.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Quên nhân hệ số 2 của Ag (tính ra 0,1 mol).",
+                    "<strong>C sai:</strong> Tính sai số mol glucose thành 0,5 mol.",
+                    "<strong>D sai:</strong> Chia sai số mol ban đầu."
+                ]
+            },
+            {
+                question: "Khi ăn nhiều thức ăn chứa đạm (thịt, cá, trứng), vào đến dạ dày và ruột non, protein sẽ bị enzyme phân huỷ thành các chất nào để cơ thể hấp thụ vào máu?",
+                options: [
+                    "A. Glycerol và acid béo.", 
+                    "B. Các phân tử glucose.", 
+                    "C. Các amino acid.", 
+                    "D. Tinh bột."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Cơ thể không thể hấp thụ trực tiếp nguyên khối protein lớn. Các enzyme tiêu hoá phải thuỷ phân cắt đứt liên kết peptide để trả protein về dạng các mắt xích nhỏ nhất là amino acid, sau đó ruột non mới hấp thụ được.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Đây là sản phẩm tiêu hoá của chất béo (Lipid).",
+                    "<strong>B & D sai:</strong> Đây là sản phẩm tiêu hoá của tinh bột (Carbohydrate)."
+                ]
+            },
+            {
+                question: "Trong tự nhiên, loại đường nào có nhiều nhất trong củ cải đường và thân cây mía?",
+                options: ["A. Saccharose", "B. Glucose", "C. Fructose", "D. Maltose"],
+                correctAnswer: 0,
+                explainCorrect: "Saccharose là loại đường được con người sử dụng làm gia vị phổ biến nhất. Nó có hàm lượng rất cao trong cây mía (đường mía) và củ cải đường non.",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> Glucose có nhiều trong nho chín.",
+                    "<strong>C sai:</strong> Fructose có nhiều trong mật ong.",
+                    "<strong>D sai:</strong> Maltose có trong mầm lúa mạch (mạch nha)."
+                ]
+            },
+            {
+                question: "Phản ứng xà phòng hoá 1 phân tử chất béo (triglyceride) bằng NaOH cần tiêu tốn bao nhiêu phân tử NaOH?",
+                options: ["A. 1 phân tử", "B. 2 phân tử", "C. 3 phân tử", "D. 4 phân tử"],
+                correctAnswer: 2,
+                explainCorrect: "Chất béo là triester (có 3 nhóm chức este liên kết với 1 gốc glycerol). Do đó, để cắt đứt hoàn toàn cấu trúc này, cần đúng 3 phân tử NaOH, sinh ra 3 phân tử muối (xà phòng).",
+                explainIncorrect: [
+                    "<strong>A, B, D sai:</strong> Không đúng với bản chất cấu tạo 3 chức của phân tử chất béo."
+                ]
+            },
+            {
+                question: "Tơ nào sau đây thuộc loại tơ tổng hợp?",
+                options: [
+                    "A. Tơ tằm", 
+                    "B. Sợi bông", 
+                    "C. Tơ nilon", 
+                    "D. Len lông cừu"
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Tơ nilon được con người tổng hợp hoàn toàn từ các hoá chất vô cơ và hữu cơ đơn giản trong nhà máy, do đó nó thuộc nhóm tơ tổng hợp.",
+                explainIncorrect: [
+                    "<strong>A, B, D sai:</strong> Tơ tằm, sợi bông dệt vải, len lông cừu đều được thu hoạch trực tiếp từ tự nhiên (động vật, thực vật) nên là tơ thiên nhiên."
+                ]
+            },
+            {
+                question: "Vì sao không nên dùng hộp xốp (làm từ nhựa Polystyrene - PS) để đựng thức ăn quá nóng (ví dụ súp đang sôi)?",
+                options: [
+                    "A. Vì hộp xốp sẽ bị hoà tan vào nước súp.", 
+                    "B. Vì hộp xốp sẽ bốc cháy ngay lập tức.", 
+                    "C. Vì nhiệt độ cao làm hộp xốp sinh ra chất độc, ngấm vào thức ăn gây hại sức khoẻ.", 
+                    "D. Vì thức ăn nóng sẽ làm hộp xốp mất màu."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Nhựa PS kém bền ở nhiệt độ cao. Khi đựng đồ ăn đang sôi (trên 100°C), nó có thể biến dạng và giải phóng các monomer hoặc phụ gia độc hại, thấm vào thức ăn gây nguy hiểm cho sức khoẻ con người.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Nhựa không tan trong nước.",
+                    "<strong>B sai:</strong> Nhiệt độ thức ăn sôi (100°C) chưa đủ để làm nhựa bốc cháy.",
+                    "<strong>D sai:</strong> Sự biến đổi màu sắc không phải là rủi ro chính."
+                ]
+            },
+            {
+                question: "Phương trình hoá học: CH<sub>3</sub>COOH + NaOH &rarr; CH<sub>3</sub>COONa + H<sub>2</sub>O thuộc loại phản ứng nào?",
+                options: [
+                    "A. Phản ứng oxi hoá - khử.", 
+                    "B. Phản ứng trung hoà.", 
+                    "C. Phản ứng este hoá.", 
+                    "D. Phản ứng phân huỷ."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Đây là phản ứng giữa một acid (CH<sub>3</sub>COOH) và một base (NaOH) để tạo ra muối và nước, được gọi là phản ứng trung hoà.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Không có sự thay đổi số oxi hoá của các nguyên tố.",
+                    "<strong>C sai:</strong> Este hoá phải là phản ứng giữa acid và alcohol.",
+                    "<strong>D sai:</strong> Phản ứng phân huỷ là từ 1 chất tách thành nhiều chất."
+                ]
+            },
+            {
+                question: "Cho 0,1 mol acetic acid phản ứng vừa đủ với Na. Thể tích khí H<sub>2</sub> sinh ra (ở đkc 24,79 L/mol) là:",
+                options: ["A. 2,479 L", "B. 1,2395 L", "C. 4,958 L", "D. 0,6197 L"],
+                correctAnswer: 1,
+                explainCorrect: "Phương trình: 2CH<sub>3</sub>COOH + 2Na &rarr; 2CH<sub>3</sub>COONa + H<sub>2</sub>. Hai mol acid giải phóng 1 mol khí. Do đó 0,1 mol acid sinh ra 0,05 mol khí H<sub>2</sub>. Thể tích = 0,05 × 24,79 = 1,2395 L.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Lầm tưởng tỉ lệ phản ứng là 1:1, tính ra 0,1 mol khí.",
+                    "<strong>C, D sai:</strong> Chia sai hệ số hoặc sử dụng sai hằng số thể tích."
+                ]
+            },
+            {
+                question: "Ethylic alcohol tác dụng được với Na giải phóng khí H<sub>2</sub> vì trong phân tử có:",
+                options: [
+                    "A. Nhóm -CH<sub>3</sub>.", 
+                    "B. Nguyên tử Carbon.", 
+                    "C. Nhóm -OH có nguyên tử H linh động.", 
+                    "D. Liên kết đôi C=C."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Nguyên tử Oxygen trong nhóm hydroxyl (-OH) hút electron mạnh, làm cho nguyên tử Hydrogen gắn với nó trở nên linh động, dễ dàng bị bứt ra và thay thế bởi kim loại Na.",
+                explainIncorrect: [
+                    "<strong>A & B sai:</strong> Các gốc hydrocarbon no không phản ứng với kim loại kiềm.",
+                    "<strong>D sai:</strong> Phân tử ethylic alcohol chỉ chứa liên kết đơn."
+                ]
+            },
+            {
+                question: "Nhóm các chất nào sau đây ĐỀU thuộc loại Carbohydrate?",
+                options: [
+                    "A. Tinh bột, Cellulose, Glucose, Saccharose.", 
+                    "B. Tinh bột, Protein, Cellulose, Glucose.", 
+                    "C. Lipid, Glucose, Acetic acid, Saccharose.", 
+                    "D. Cellulose, Ethylic alcohol, Protein."
+                ],
+                correctAnswer: 0,
+                explainCorrect: "Carbohydrate (glucid) là nhóm hợp chất hữu cơ chứa C, H, O. Đại diện phổ biến là đường đơn (glucose), đường đôi (saccharose) và đường đa (tinh bột, cellulose).",
+                explainIncorrect: [
+                    "<strong>B sai:</strong> Có dính Protein (thuộc nhóm chất đạm, chứa N).",
+                    "<strong>C sai:</strong> Có Lipid (chất béo) và Acetic acid không phải là carbohydrate.",
+                    "<strong>D sai:</strong> Cồn và Protein không thuộc nhóm này."
+                ]
+            },
+            {
+                question: "Hoạt động nào sau đây là giải pháp tốt nhất để giảm thiểu 'Ô nhiễm trắng'?",
+                options: [
+                    "A. Thu gom rác thải nhựa để đốt công khai.", 
+                    "B. Thải rác nhựa ra sông ngòi thay vì chôn lấp.", 
+                    "C. Sử dụng túi vải, vật liệu tự phân huỷ sinh học và tăng cường tái chế nhựa.", 
+                    "D. Chỉ sử dụng đồ nhựa dùng một lần để đảm bảo vệ sinh."
+                ],
+                correctAnswer: 2,
+                explainCorrect: "Để bảo vệ môi trường khỏi rác thải nhựa, việc cốt lõi là thay đổi thói quen tiêu dùng: sử dụng túi dùng nhiều lần, các chất liệu tự huỷ và có quy trình phân loại tái chế rác đúng chuẩn.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Đốt rác nhựa sinh ra khí thải cực độc (như dioxin).",
+                    "<strong>B sai:</strong> Làm ô nhiễm nguồn nước trầm trọng, huỷ hoại sinh vật biển.",
+                    "<strong>D sai:</strong> Dùng đồ nhựa một lần chính là nguyên nhân lớn nhất gây ra ô nhiễm trắng."
+                ]
+            },
+            {
+                question: "Saccharose có cấu trúc mạch phân tử như thế nào mà KHÔNG thể tham gia phản ứng tráng gương?",
+                options: [
+                    "A. Vì nó là polymer khổng lồ.", 
+                    "B. Vì không có nhóm chức aldehyde (-CHO) tự do.", 
+                    "C. Vì nó chứa quá nhiều nguyên tử Oxygen.", 
+                    "D. Vì nó không tan trong dung dịch AgNO<sub>3</sub>."
+                ],
+                correctAnswer: 1,
+                explainCorrect: "Đường saccharose được liên kết từ 1 gốc glucose và 1 gốc fructose, quá trình liên kết này đã khoá mất nhóm -CHO tự do, làm nó mất đi tính khử nên không thể tráng bạc.",
+                explainIncorrect: [
+                    "<strong>A sai:</strong> Saccharose là đường đôi (disaccharide), không phải polymer.",
+                    "<strong>C sai:</strong> Số lượng O không quyết định tính khử, mà là nhóm chức.",
+                    "<strong>D sai:</strong> Đường mía tan cực tốt trong nước và các dung dịch khác."
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const uiElements = {
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            rationaleBox: document.getElementById('rationale-box'),
+            nextBtn: document.getElementById('next-btn'),
+            progressText: document.getElementById('progress'),
+            scoreDisplay: document.getElementById('score-display'),
+            quizScreen: document.getElementById('quiz-screen'),
+            resultScreen: document.getElementById('result-screen'),
+            finalScore: document.getElementById('final-score')
+        };
+
+        function loadQuestion() {
+            uiElements.nextBtn.style.display = 'none';
+            uiElements.rationaleBox.style.display = 'none';
+            uiElements.optionsContainer.innerHTML = '';
+            
+            const currentData = quizData[currentQuestionIndex];
+            uiElements.questionText.innerHTML = currentData.question;
+            uiElements.progressText.innerText = `Câu ${currentQuestionIndex + 1}/${quizData.length}`;
+
+            currentData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.classList.add('option-btn');
+                button.onclick = () => handleSelection(index, button);
+                uiElements.optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleSelection(selectedIndex, selectedButton) {
+            const currentData = quizData[currentQuestionIndex];
+            const buttons = uiElements.optionsContainer.querySelectorAll('.option-btn');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === currentData.correctAnswer) {
+                selectedButton.classList.add('correct');
+                score++;
+                uiElements.scoreDisplay.innerText = score;
+            } else {
+                selectedButton.classList.add('incorrect');
+                buttons[currentData.correctAnswer].classList.add('correct');
+            }
+
+            // Tự động tạo cấu trúc HTML cho phần giải thích
+            let explanationHTML = `
+                <div class="explain-box correct-explain">
+                    <div class="explain-title">✓ Tại sao đáp án này đúng:</div>
+                    <div class="explain-text">${currentData.explainCorrect}</div>
+                </div>
+            `;
+
+            // Chỉ render khối giải thích sai nếu mảng explainIncorrect có dữ liệu
+            if (currentData.explainIncorrect && currentData.explainIncorrect.length > 0) {
+                let incorrectItems = currentData.explainIncorrect.map(item => `<li>${item}</li>`).join('');
+                explanationHTML += `
+                    <div class="explain-box incorrect-explain">
+                        <div class="explain-title">✗ Tại sao các phương án khác sai:</div>
+                        <ul class="explain-list">
+                            ${incorrectItems}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            uiElements.rationaleBox.innerHTML = explanationHTML;
+            uiElements.rationaleBox.style.display = 'block';
+            uiElements.nextBtn.style.display = 'inline-block';
+            
+            if(currentQuestionIndex === quizData.length - 1) {
+                uiElements.nextBtn.innerText = 'Xem kết quả bài thi';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            uiElements.quizScreen.style.display = 'none';
+            uiElements.resultScreen.style.display = 'block';
+            uiElements.finalScore.innerText = `${score} / ${quizData.length}`;
+        }
+
+        // Bắt đầu
+        loadQuestion();
+    </script>
+</body>
+</html>
